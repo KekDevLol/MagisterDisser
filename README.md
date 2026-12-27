@@ -11,7 +11,7 @@
 ```powershell
 uv sync --locked --extra artifact-peer
 uv run --locked --extra artifact-peer orchestrator demo
-uv run --locked --extra artifact-peer pytest -q
+uv run --locked --extra artifact-peer --with langgraph==1.0.5 pytest -q
 ```
 
 Для штатного демо не нужны GPU, Ollama и учётная запись внешнего сервиса. В ответе демо появятся `length = 5` и `uppercase = HELLO`. Полная фиксация Python-зависимостей находится в `uv.lock`. В `requirements.txt` перечислено окружение базового запуска с поддержкой ArtifactPeer. Rust-зависимости зафиксированы в `rust/artifact-peer/Cargo.lock`.
@@ -33,10 +33,10 @@ uv run --locked --extra artifact-peer pytest -q
 ollama pull qwen2.5:0.5b
 ollama pull qwen2.5:1.5b
 cargo build --locked --release --manifest-path rust/artifact-peer/Cargo.toml
-uv run --locked --extra artifact-peer python scripts/demo-audit25.py
+uv run --locked --extra artifact-peer --with langgraph==1.0.5 python scripts/demo-audit25.py
 ```
 
-Тот же скрипт можно запустить через **Run** в PyCharm с интерпретатором из `.venv`. Двадцать исполнителей проверяют записи отчётов, четыре объединяют выводы групп, координатор формирует вердикт с основаниями. Скрипт открывает HTML-трассу с вызовами Ollama, чтениями Rust ArtifactPeer и попаданиями TaskCache. Исходные данные сценария — агрегированные JSON в `benchmarks/`. В папке `thesis/out/defense/audit25-live` появляются результаты нового запуска.
+Для запуска через **Run** в PyCharm установите `uv pip install --python .venv/Scripts/python.exe langgraph==1.0.5` и выберите этот интерпретатор проекта. Двадцать исполнителей проверяют записи отчётов, четыре объединяют выводы групп, координатор формирует вердикт с основаниями. Скрипт открывает HTML-трассу с вызовами Ollama, чтениями Rust ArtifactPeer и попаданиями TaskCache. Исходные данные сценария — агрегированные JSON в `benchmarks/`. В папке `thesis/out/defense/audit25-live` появляются результаты нового запуска.
 
 ## Архитектура
 
