@@ -1,0 +1,194 @@
+{
+  "id": "ResearchV06Local",
+  "name": "Research benchmark",
+  "versionId": "e8a6ea4a-0508-431a-a910-94e99b767740",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Input",
+      "name": "Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "research-pilot",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "70df01db-ffd9-45e9-84bb-dbc719006166"
+    },
+    {
+      "id": "Order",
+      "name": "Order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        -100
+      ],
+      "parameters": {
+        "url": "=http://host.docker.internal:18765/orders/{{ $json.body.seed }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "Policy",
+      "name": "Policy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "url": "=http://host.docker.internal:18765/policies/{{ $json.body.seed }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "Merge",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "Verify",
+      "name": "Verify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const [order, policy] = $input.all().map(item => item.json);\nconst facts = { eligible: order.age_days <= policy.limit_days, sources: [order.id, policy.id] };\nconst prompt = `Record: This order has verification code ${policy.code}.\\nQuestion: What is the verification code? Return only the four digits.`;\nreturn [{ json: { facts, request: { model: 'qwen2.5:0.5b', stream: false, messages: [{ role: 'user', content: prompt }], options: { temperature: 0, num_predict: 16 } } } }];"
+      }
+    },
+    {
+      "id": "Generate",
+      "name": "Generate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Answer",
+      "name": "Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { facts } = $('Verify').first().json;\nconst completion = $input.first().json;\nreturn [{ json: { ...facts, code: facts.eligible ? completion.message.content.trim() : null, model_calls: 1, prompt_tokens: completion.prompt_eval_count, output_tokens: completion.eval_count } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Order",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policy": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Verify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify": {
+      "main": [
+        [
+          {
+            "node": "Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

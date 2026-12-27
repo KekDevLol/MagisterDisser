@@ -1,0 +1,87 @@
+{
+  "id": "RagPilotV06Local",
+  "name": "RAG benchmark",
+  "versionId": "9a7b86be-e0eb-41a5-bbe0-b601a0e574e2",
+  "active": false,
+  "nodes": [
+    {
+      "id": "RagInput",
+      "name": "Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "dafb5dc6-395b-4490-91ee-c0fb9fe62a92",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-pilot",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "RagRetrieve",
+      "name": "Retrieve",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const { key, documents } = $input.first().json.body;\nconst prompt = `Record: ${key} has verification code ${documents[key]}.\\nQuestion: What is the verification code? Return only the four digits.`;\nreturn [{ json: { model: 'qwen2.5:0.5b', stream: false, messages: [{ role: 'user', content: prompt }], options: { temperature: 0, num_predict: 16 } } }];"
+      }
+    },
+    {
+      "id": "RagGenerate",
+      "name": "Generate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Retrieve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve": {
+      "main": [
+        [
+          {
+            "node": "Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

@@ -1,0 +1,39 @@
+services:
+  n8n:
+    image: n8nio/n8n:1.123.0
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_RUNNERS_ENABLED: "true"
+    volumes:
+      - ./n8n-dag-pilot.json:/benchmark/workflow.json:ro
+      - ./n8n-rag-pilot.json:/benchmark/rag.json:ro
+      - ./n8n-research-pilot.json:/benchmark/research.json:ro
+      - ./n8n-code-review-pilot.json:/benchmark/code-review.json:ro
+      - ./n8n-large-team.json:/benchmark/large-team.json:ro
+      - ./n8n-large-team-revision.json:/benchmark/large-team-revision.json:ro
+      - ./n8n-seed-history.cjs:/benchmark/seed-history.cjs:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        n8n import:workflow --input=/benchmark/workflow.json
+        node /benchmark/seed-history.cjs
+        n8n update:workflow --id=DagPilotV06Local --active=true
+        n8n import:workflow --input=/benchmark/rag.json
+        node /benchmark/seed-history.cjs /benchmark/rag.json
+        n8n update:workflow --id=RagPilotV06Local --active=true
+        n8n import:workflow --input=/benchmark/research.json
+        node /benchmark/seed-history.cjs /benchmark/research.json
+        n8n update:workflow --id=ResearchV06Local --active=true
+        n8n import:workflow --input=/benchmark/code-review.json
+        node /benchmark/seed-history.cjs /benchmark/code-review.json
+        n8n update:workflow --id=CodeReviewV06Local --active=true
+        n8n import:workflow --input=/benchmark/large-team.json
+        node /benchmark/seed-history.cjs /benchmark/large-team.json
+        n8n update:workflow --id=LargeTeamV10Local --active=true
+        n8n import:workflow --input=/benchmark/large-team-revision.json
+        node /benchmark/seed-history.cjs /benchmark/large-team-revision.json
+        n8n update:workflow --id=LargeTeamRevLocal --active=true
+        exec n8n start

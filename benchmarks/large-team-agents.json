@@ -1,0 +1,144 @@
+[
+  {
+    "id": "Read11",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 0,
+    "slot": 0,
+    "limit": 16
+  },
+  {
+    "id": "Read12",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 0,
+    "slot": 1,
+    "limit": 16
+  },
+  {
+    "id": "Read13",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 0,
+    "slot": 2,
+    "limit": 16
+  },
+  {
+    "id": "Read14",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 0,
+    "slot": 3,
+    "limit": 16
+  },
+  {
+    "id": "Review1",
+    "model": "qwen3:1.7b",
+    "dependencies": [
+      "Read11",
+      "Read12",
+      "Read13",
+      "Read14"
+    ],
+    "section": 0,
+    "limit": 40
+  },
+  {
+    "id": "Read21",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 1,
+    "slot": 0,
+    "limit": 16
+  },
+  {
+    "id": "Read22",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 1,
+    "slot": 1,
+    "limit": 16
+  },
+  {
+    "id": "Read23",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 1,
+    "slot": 2,
+    "limit": 16
+  },
+  {
+    "id": "Read24",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 1,
+    "slot": 3,
+    "limit": 16
+  },
+  {
+    "id": "Review2",
+    "model": "qwen3:1.7b",
+    "dependencies": [
+      "Read21",
+      "Read22",
+      "Read23",
+      "Read24"
+    ],
+    "section": 1,
+    "limit": 40
+  },
+  {
+    "id": "Read31",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 2,
+    "slot": 0,
+    "limit": 16
+  },
+  {
+    "id": "Read32",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 2,
+    "slot": 1,
+    "limit": 16
+  },
+  {
+    "id": "Read33",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 2,
+    "slot": 2,
+    "limit": 16
+  },
+  {
+    "id": "Read34",
+    "model": "qwen3:0.6b",
+    "dependencies": [],
+    "section": 2,
+    "slot": 3,
+    "limit": 16
+  },
+  {
+    "id": "Review3",
+    "model": "qwen3:1.7b",
+    "dependencies": [
+      "Read31",
+      "Read32",
+      "Read33",
+      "Read34"
+    ],
+    "section": 2,
+    "limit": 40
+  },
+  {
+    "id": "Coordinator",
+    "model": "qwen3:1.7b",
+    "dependencies": [
+      "Review1",
+      "Review2",
+      "Review3"
+    ],
+    "limit": 72
+  }
+]

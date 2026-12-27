@@ -1,0 +1,28 @@
+budget_units: 3
+models:
+  small:
+    adapter: chat_completions
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:0.5b
+    confidence: 0.3
+    cost_units: 1
+    max_tokens: 32
+    timeout_seconds: 120
+  large:
+    adapter: chat_completions
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:1.5b
+    confidence: 1.0
+    cost_units: 2
+    max_tokens: 32
+    timeout_seconds: 120
+cascades:
+  routed:
+    small: small
+    large: large
+    threshold: 0.8
+    budget_units: 3
+tasks:
+  - id: answer
+    agent: routed
+    input: "What is 7 + 5? Reply with the number only."

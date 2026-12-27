@@ -1,0 +1,11 @@
+anyio==4.16.0
+certifi==2026.11.20
+grpcio==1.78.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.20
+msgspec==0.20.0
+protobuf==6.33.6
+pyyaml==6.0.3
+typing-extensions==4.16.0

@@ -1,0 +1,1 @@
+"""Packaged team console assets."""

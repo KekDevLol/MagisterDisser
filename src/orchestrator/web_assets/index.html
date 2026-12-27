@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Диспетчер агентов</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark" aria-hidden="true">▦</span> Диспетчер агентов</div><div id="mode" class="mode">Подключение</div></header>
+  <main>
+    <div class="heading">
+      <h1>Командный запуск</h1>
+      <p>Координатор разбивает цель на задачи, назначает исполнителей и собирает итог.</p>
+    </div>
+    <div class="workspace">
+      <form id="run">
+        <section class="panel config">
+          <h2>Настройка команды</h2>
+          <label for="goal">Цель</label>
+          <textarea id="goal" maxlength="4000" rows="5" required placeholder="Например, подготовить план проверки качества данных"></textarea>
+          <label for="coordinator">Координатор</label>
+          <select id="coordinator" required></select>
+          <fieldset><legend>Исполнители</legend><div id="workers"></div></fieldset>
+          <button class="primary" id="submit" disabled>Запустить команду</button>
+          <p id="error" class="error" role="alert" hidden></p>
+        </section>
+      </form>
+      <section id="output" class="panel output" aria-busy="false">
+        <div class="output-head"><h2>Ход работы</h2><p id="status" role="status">Ожидает запуска</p></div>
+        <div id="empty" class="empty"><span class="diagram" aria-hidden="true">◇</span><h3>Здесь появится план</h3><p>После запуска будут видны назначения, зависимости и ответы агентов.</p></div>
+        <div id="results" hidden>
+          <ol id="tasks"></ol>
+          <div class="summary"><h3>Итог координатора</h3><div id="summary"></div></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel config">
+      <h2>Сценарии оркестратора</h2>
+      <form id="scenario-form">
+        <label for="scenario">Сценарий</label>
+        <select id="scenario" disabled>
+          <option value="demo">Демонстрационный DAG</option>
+          <option value="bench">Замер задержки DAG</option>
+        </select>
+        <div id="scenario-runs" hidden>
+          <label for="runs">Число прогонов</label>
+          <input id="runs" type="number" value="30" min="30" max="1000" required>
+        </div>
+        <button class="primary" id="scenario-submit" disabled>Запустить сценарий</button>
+        <p id="scenario-status" role="status"></p>
+        <pre class="response" id="scenario-result" hidden></pre>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env
+.env.*
+!.env.example
+/models/
+/datasets/
+/cache/
+/thesis/out/
+/benchmarks/raw/
+*.log
+.idea/
+node_modules/
+/rust/artifact-peer/target/

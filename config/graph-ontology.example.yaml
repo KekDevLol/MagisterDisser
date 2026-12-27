@@ -1,0 +1,11 @@
+ontology:
+  types:
+    text: null
+    uppercase_text: text
+    count: null
+  tasks:
+    normalize: {output: uppercase_text}
+    count: {inputs: {normalize: text}, output: count}
+tasks:
+  - {id: normalize, agent: uppercase, input: hello}
+  - {id: count, agent: length, dependencies: [normalize]}

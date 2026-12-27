@@ -1,0 +1,13 @@
+evidence:
+  strategy: joint
+  check_costs: {common: 3, left: 2, right: 2}
+  risk_probes:
+    common: {pass_value: 'YES', fail_value: 'NO', low_bps: 8500, high_bps: 9500}
+  claims:
+    release: [{left: 'YES'}, {common: 'YES'}]
+    rollback: [{right: 'YES'}, {common: 'YES'}]
+  recovery: {left: left, right: right, common: common}
+tasks:
+  - {id: left, agent: uppercase, input: 'yes'}
+  - {id: right, agent: uppercase, input: 'yes'}
+  - {id: common, agent: uppercase, input: 'yes'}

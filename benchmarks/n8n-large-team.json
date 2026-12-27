@@ -1,0 +1,706 @@
+{
+  "id": "LargeTeamV10Local",
+  "name": "Large team benchmark",
+  "versionId": "9e5d89eb-5749-45a5-bf92-78062ebe3a8c",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Input",
+      "name": "Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "large-team",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson"
+      },
+      "webhookId": "f46f8285-ec64-4b88-a227-a34d9a4eb910"
+    },
+    {
+      "id": "Read11",
+      "name": "Read11",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read11+'\\n'+($('Input').first().json.body.documents.Read11)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read12",
+      "name": "Read12",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read12+'\\n'+($('Input').first().json.body.documents.Read12)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read13",
+      "name": "Read13",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read13+'\\n'+($('Input').first().json.body.documents.Read13)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read14",
+      "name": "Read14",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read14+'\\n'+($('Input').first().json.body.documents.Read14)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "JoinReview1",
+      "name": "JoinReview1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        510,
+        80
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 4
+      }
+    },
+    {
+      "id": "Review1",
+      "name": "Review1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:1.7b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:40,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Review1+'\\n'+([$('Read11').first().json.message.content.trim(),$('Read12').first().json.message.content.trim(),$('Read13').first().json.message.content.trim(),$('Read14').first().json.message.content.trim()].join('\\n'))}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read21",
+      "name": "Read21",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read21+'\\n'+($('Input').first().json.body.documents.Read21)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read22",
+      "name": "Read22",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read22+'\\n'+($('Input').first().json.body.documents.Read22)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read23",
+      "name": "Read23",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        500
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read23+'\\n'+($('Input').first().json.body.documents.Read23)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read24",
+      "name": "Read24",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        580
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read24+'\\n'+($('Input').first().json.body.documents.Read24)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "JoinReview2",
+      "name": "JoinReview2",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        510,
+        420
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 4
+      }
+    },
+    {
+      "id": "Review2",
+      "name": "Review2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:1.7b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:40,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Review2+'\\n'+([$('Read21').first().json.message.content.trim(),$('Read22').first().json.message.content.trim(),$('Read23').first().json.message.content.trim(),$('Read24').first().json.message.content.trim()].join('\\n'))}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read31",
+      "name": "Read31",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        680
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read31+'\\n'+($('Input').first().json.body.documents.Read31)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read32",
+      "name": "Read32",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        760
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read32+'\\n'+($('Input').first().json.body.documents.Read32)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read33",
+      "name": "Read33",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        840
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read33+'\\n'+($('Input').first().json.body.documents.Read33)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Read34",
+      "name": "Read34",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        920
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:0.6b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:16,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Read34+'\\n'+($('Input').first().json.body.documents.Read34)}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "JoinReview3",
+      "name": "JoinReview3",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        510,
+        760
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 4
+      }
+    },
+    {
+      "id": "Review3",
+      "name": "Review3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        760
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:1.7b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:40,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Review3+'\\n'+([$('Read31').first().json.message.content.trim(),$('Read32').first().json.message.content.trim(),$('Read33').first().json.message.content.trim(),$('Read34').first().json.message.content.trim()].join('\\n'))}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "JoinCoordinator",
+      "name": "JoinCoordinator",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1020,
+        420
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "id": "Coordinator",
+      "name": "Coordinator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:\"qwen3:1.7b\",stream:false,think:false,options:{temperature:0,num_ctx:2048,num_predict:72,seed:$('Input').first().json.body.seed},messages:[{role:'user',content:$('Input').first().json.body.prompts.Coordinator+'\\n'+([$('Review1').first().json.message.content.trim(),$('Review2').first().json.message.content.trim(),$('Review3').first().json.message.content.trim()].join('\\n'))}]}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Collect",
+      "name": "Collect",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const result = {};\nresult.Read11 = $('Read11').first().json;\nresult.Read12 = $('Read12').first().json;\nresult.Read13 = $('Read13').first().json;\nresult.Read14 = $('Read14').first().json;\nresult.Review1 = $('Review1').first().json;\nresult.Read21 = $('Read21').first().json;\nresult.Read22 = $('Read22').first().json;\nresult.Read23 = $('Read23').first().json;\nresult.Read24 = $('Read24').first().json;\nresult.Review2 = $('Review2').first().json;\nresult.Read31 = $('Read31').first().json;\nresult.Read32 = $('Read32').first().json;\nresult.Read33 = $('Read33').first().json;\nresult.Read34 = $('Read34').first().json;\nresult.Review3 = $('Review3').first().json;\nresult.Coordinator = $('Coordinator').first().json;\nreturn [{json:result}];"
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Read11",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read12",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read13",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read14",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read21",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read22",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read23",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read24",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read31",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read32",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read33",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read34",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read11": {
+      "main": [
+        [
+          {
+            "node": "JoinReview1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read12": {
+      "main": [
+        [
+          {
+            "node": "JoinReview1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read13": {
+      "main": [
+        [
+          {
+            "node": "JoinReview1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Read14": {
+      "main": [
+        [
+          {
+            "node": "JoinReview1",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "JoinReview1": {
+      "main": [
+        [
+          {
+            "node": "Review1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read21": {
+      "main": [
+        [
+          {
+            "node": "JoinReview2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read22": {
+      "main": [
+        [
+          {
+            "node": "JoinReview2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read23": {
+      "main": [
+        [
+          {
+            "node": "JoinReview2",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Read24": {
+      "main": [
+        [
+          {
+            "node": "JoinReview2",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "JoinReview2": {
+      "main": [
+        [
+          {
+            "node": "Review2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read31": {
+      "main": [
+        [
+          {
+            "node": "JoinReview3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read32": {
+      "main": [
+        [
+          {
+            "node": "JoinReview3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read33": {
+      "main": [
+        [
+          {
+            "node": "JoinReview3",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Read34": {
+      "main": [
+        [
+          {
+            "node": "JoinReview3",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "JoinReview3": {
+      "main": [
+        [
+          {
+            "node": "Review3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review1": {
+      "main": [
+        [
+          {
+            "node": "JoinCoordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review2": {
+      "main": [
+        [
+          {
+            "node": "JoinCoordinator",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Review3": {
+      "main": [
+        [
+          {
+            "node": "JoinCoordinator",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "JoinCoordinator": {
+      "main": [
+        [
+          {
+            "node": "Coordinator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coordinator": {
+      "main": [
+        [
+          {
+            "node": "Collect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

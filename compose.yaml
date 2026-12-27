@@ -1,0 +1,13 @@
+services:
+  orchestrator:
+    build: .
+    command: ["demo"]
+  transport:
+    profiles: ["transport"]
+    build: .
+    command: ["transport-server", "--host", "0.0.0.0"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 50051), 2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 10

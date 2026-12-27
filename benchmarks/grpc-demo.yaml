@@ -1,0 +1,12 @@
+transport: grpc_stream
+grpc_target: transport:50051
+tasks:
+  - id: first
+    agent: uppercase
+    input: hello
+  - id: length
+    agent: length
+    dependencies: [first]
+  - id: second
+    agent: uppercase
+    dependencies: [first]

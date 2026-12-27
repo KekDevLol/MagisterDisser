@@ -1,0 +1,11 @@
+evidence:
+  claims:
+    release_approved:
+      - {signed_act: APPROVED}
+      - {deployment_record: DEPLOYED, review: APPROVED}
+  recovery:
+    review: recover_review
+tasks:
+  - {id: load_review, agent: uppercase, input: approved}
+  - {id: recover_review, agent: uppercase, dependencies: [load_review]}
+  - {id: unrelated_report, agent: uppercase, input: unrelated}

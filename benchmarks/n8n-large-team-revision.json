@@ -1,0 +1,110 @@
+{
+  "id": "LargeTeamRevLocal",
+  "name": "Large team revision benchmark",
+  "versionId": "452134a5-c8b5-44af-91cc-e7070386c248",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Input",
+      "name": "Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "large-team-revision",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson"
+      },
+      "webhookId": "902cc8f7-ab30-4364-bb20-335e9b73f93a"
+    },
+    {
+      "id": "Select",
+      "name": "Select",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const {requests, previous = {}} = $input.first().json.body;\nreturn Object.entries(requests)\n  .filter(([name, request]) => previous[name]?.key !== JSON.stringify(request))\n  .map(([name, request]) => ({json: {name, request}}));"
+      }
+    },
+    {
+      "id": "Extract",
+      "name": "Extract",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "Assemble",
+      "name": "Assemble",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const previous = $('Input').first().json.body.previous ?? {};\nconst results = {...previous};\nconst selected = $('Select').all();\nconst executed = [];\nlet inputTokens = 0;\nlet outputTokens = 0;\nfor (const [index, {json: response}] of $input.all().entries()) {\n  const {name, request} = selected[index].json;\n  const codes = response.message.content.match(/(?<!\\d)\\d{3}(?!\\d)/g) ?? [];\n  if (codes.length !== 1) throw new Error('Expected one code from ' + name);\n  results[name] = {key: JSON.stringify(request), value: codes[0]};\n  executed.push(name);\n  inputTokens += response.prompt_eval_count;\n  outputTokens += response.eval_count;\n}\nfor (const {id, dependencies} of [{\"id\":\"Review1\",\"model\":\"qwen3:1.7b\",\"dependencies\":[\"Read11\",\"Read12\",\"Read13\",\"Read14\"],\"section\":0,\"limit\":40},{\"id\":\"Review2\",\"model\":\"qwen3:1.7b\",\"dependencies\":[\"Read21\",\"Read22\",\"Read23\",\"Read24\"],\"section\":1,\"limit\":40},{\"id\":\"Review3\",\"model\":\"qwen3:1.7b\",\"dependencies\":[\"Read31\",\"Read32\",\"Read33\",\"Read34\"],\"section\":2,\"limit\":40},{\"id\":\"Coordinator\",\"model\":\"qwen3:1.7b\",\"dependencies\":[\"Review1\",\"Review2\",\"Review3\"],\"limit\":72}]) {\n  const values = dependencies.map(name => results[name].value);\n  const key = JSON.stringify(values);\n  if (previous[id]?.key === key) continue;\n  results[id] = {key, value: values.join(' ')};\n  executed.push(id);\n}\nreturn [{json: {results, executed, calls: selected.length, inputTokens, outputTokens}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Select",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select": {
+      "main": [
+        [
+          {
+            "node": "Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract": {
+      "main": [
+        [
+          {
+            "node": "Assemble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

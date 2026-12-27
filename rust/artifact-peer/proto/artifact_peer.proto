@@ -1,0 +1,42 @@
+syntax = "proto3";
+package orchestrator.artifact.v1;
+
+service ArtifactPeer {
+  rpc Exchange(stream Request) returns (stream Reply);
+}
+
+message Hello { uint32 version = 1; }
+message Field { string name = 1; string value = 2; }
+message Reference { string artifact_id = 1; string revision = 2; }
+message Put {
+  string artifact_id = 1;
+  string run_id = 2;
+  string node_id = 3;
+  repeated Field fields = 4;
+}
+message Read { Reference reference = 1; repeated string fields = 2; }
+message Release { Reference reference = 1; }
+message Request {
+  oneof operation {
+    Hello hello = 1;
+    Put put = 2;
+    Read read = 3;
+    Release release = 4;
+  }
+}
+
+message Limits {
+  uint32 version = 1;
+  uint32 max_artifact_bytes = 2;
+  uint32 lease_seconds = 3;
+}
+message Projection { repeated Field fields = 1; }
+message Released {}
+message Reply {
+  oneof result {
+    Limits limits = 1;
+    Reference reference = 2;
+    Projection projection = 3;
+    Released released = 4;
+  }
+}

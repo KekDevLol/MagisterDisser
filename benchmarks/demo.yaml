@@ -1,0 +1,7 @@
+tasks:
+  - id: uppercase
+    agent: uppercase
+    input: hello
+  - id: length
+    agent: length
+    dependencies: [uppercase]

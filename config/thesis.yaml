@@ -1,0 +1,16 @@
+document:
+  page_size: A4
+  font: Times New Roman
+  font_size_pt: 14
+  line_spacing: 1.5
+  margins_mm:
+    left: 30
+    right: 10
+    top: 15
+    bottom: 20
+  first_line_indent_mm: 15
+  alignment: justify
+  page_numbering: arabic
+  show_title_page_number: false
+  chapters: 4
+  target_pages: [80, 120]

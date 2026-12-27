@@ -1,0 +1,133 @@
+{
+  "id": "DagPilotV06Local",
+  "name": "DAG benchmark",
+  "versionId": "2552ab13-d4dd-4221-99a3-45846142fa6a",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Input",
+      "name": "Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dag-pilot",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "496351b7-2195-4a25-8661-4c88ead94dae"
+    },
+    {
+      "id": "Double",
+      "name": "Double",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "const value = $input.first().json.body.value;\nreturn [{ json: { doubled: value * 2 } }];"
+      }
+    },
+    {
+      "id": "Square",
+      "name": "Square",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const value = $input.first().json.body.value;\nreturn [{ json: { squared: value ** 2 } }];"
+      }
+    },
+    {
+      "id": "Merge",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "append"
+      }
+    },
+    {
+      "id": "Join",
+      "name": "Join",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const [double, square] = $input.all();\nreturn [{ json: { result: double.json.doubled + square.json.squared } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Double",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Square",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Double": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Square": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Join",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}
